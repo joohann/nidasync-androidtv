@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours of the card on top of other apps; the background #062B22, as the icons (scripts/make-icons.swift). -->
+<resources>
+    <color name="alert_background">#FF062B22</color>
+    <color name="alert_border">#1FFFFFFF</color>
+    <color name="alert_text">#FFF3EAD7</color>
+    <color name="alert_muted">#FFA89C84</color>
+    <color name="adhan_scrim">#B3000000</color>
+    <color name="adhan_gold">#FFB99A54</color>
+    <color name="adhan_track">#1AFFFFFF</color>
+    <color name="adhan_pill">#88000000</color>
+    <color name="adhan_key_border">#26FFFFFF</color>
+</resources>

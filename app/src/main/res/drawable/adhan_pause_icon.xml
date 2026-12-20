@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The || in the "Video paused" label. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="8dp" android:height="10dp"
+    android:viewportWidth="8" android:viewportHeight="10">
+    <path android:fillColor="@color/alert_text" android:pathData="M0,0h2.6v10h-2.6z M5.4,0h2.6v10h-2.6z" />
+</vector>

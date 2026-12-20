@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{lang}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{app}}</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#F6F1E1;color:#243024;padding:28px 22px}
+h1{font-size:22px;margin:0 0 6px}p{margin:0 0 16px;line-height:1.4}
+label{display:flex;align-items:center;justify-content:center;height:170px;border:2px dashed #4E6E3B88;border-radius:14px;color:#4E6E3B;font-weight:600;background-size:cover;background-position:center;overflow:hidden}
+input{display:none}
+button{width:100%;margin-top:16px;height:48px;border:0;border-radius:12px;background:#4E6E3B;color:#fff;font-size:16px;font-weight:600}
+button:disabled{opacity:.5}small{display:block;margin-top:14px;color:#5E6659;line-height:1.4}
+#status{margin-top:14px;font-weight:600}
+</style></head><body data-sending="{{sending}}" data-done="{{done}}" data-failed="{{failed}}">
+<h1>{{app}}</h1><p>{{body}}</p>
+<label id="pick" for="file">{{choose}}</label><input id="file" type="file" accept="image/*">
+<button id="send" disabled>{{send}}</button>
+<div id="status"></div>
+<small>{{hint}}</small>
+<script>
+(function () {
+  var file = document.getElementById('file'), pick = document.getElementById('pick');
+  var send = document.getElementById('send'), status = document.getElementById('status');
+  var chosen = null, t = document.body.dataset;
+  file.addEventListener('change', function () {
+    chosen = file.files[0] || null;
+    send.disabled = !chosen;
+    status.textContent = '';
+    if (chosen) { pick.textContent = ''; pick.style.backgroundImage = 'url(' + URL.createObjectURL(chosen) + ')'; }
+  });
+  // The phone makes the photo screen-sized as a JPEG first: smaller to send, and HEIC from an iPhone becomes JPEG.
+  function shrink(f) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 2560 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { b ? resolve(b) : reject(); }, 'image/jpeg', 0.9);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(f);
+    });
+  }
+  send.addEventListener('click', function () {
+    if (!chosen) return;
+    send.disabled = true; status.textContent = t.sending;
+    shrink(chosen).catch(function () { return chosen; }).then(function (body) {
+      return fetch(location.pathname, { method: 'POST', body: body, headers: { 'Content-Type': 'image/jpeg' } });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      status.textContent = j.ok ? t.done : t.failed;
+      send.disabled = false;
+    }).catch(function () { status.textContent = t.failed; send.disabled = false; });
+  });
+})();
+</script>
+</body></html>

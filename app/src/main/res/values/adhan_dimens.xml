@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Size of the large card at the adhan (mockup at 1280 px, here in TV dp): change it here only. -->
+<resources>
+    <dimen name="adhan_card_width">420dp</dimen>
+    <dimen name="adhan_padding_x">33dp</dimen>
+    <dimen name="adhan_padding_top">30dp</dimen>
+    <dimen name="adhan_padding_bottom">22dp</dimen>
+    <dimen name="adhan_corner">21dp</dimen>
+    <dimen name="adhan_logo_height">72dp</dimen>
+    <dimen name="adhan_arabic_size">22sp</dimen>
+    <dimen name="adhan_title_size">40sp</dimen>
+    <dimen name="adhan_subtitle_size">15sp</dimen>
+    <dimen name="adhan_meta_size">11sp</dimen>
+    <dimen name="adhan_resume_size">12sp</dimen>
+    <dimen name="adhan_key_size">12sp</dimen>
+    <dimen name="adhan_bar_height">3dp</dimen>
+    <dimen name="adhan_pill_margin">24dp</dimen>
+</resources>

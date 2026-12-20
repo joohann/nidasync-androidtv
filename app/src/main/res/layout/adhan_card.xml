@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The large card at the adhan, over a darkened screen. Filled in by alerts/AdhanOverlay. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/adhan_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/adhan_scrim"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <TextView
+        android:id="@+id/adhan_paused"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="@dimen/adhan_pill_margin"
+        android:background="@drawable/adhan_pill"
+        android:drawableStart="@drawable/adhan_pause_icon"
+        android:drawablePadding="7dp"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp"
+        android:textColor="@color/alert_text"
+        android:textSize="@dimen/adhan_meta_size" />
+
+    <LinearLayout
+        android:layout_width="@dimen/adhan_card_width"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/adhan_card_background"
+        android:elevation="16dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/adhan_padding_x"
+        android:paddingTop="@dimen/adhan_padding_top"
+        android:paddingEnd="@dimen/adhan_padding_x"
+        android:paddingBottom="@dimen/adhan_padding_bottom">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/adhan_logo_height"
+            android:layout_marginBottom="12dp"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:src="@drawable/nida_logo" />
+
+        <TextView
+            android:id="@+id/adhan_arabic"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/adhan_gold"
+            android:textDirection="rtl"
+            android:textSize="@dimen/adhan_arabic_size" />
+
+        <TextView
+            android:id="@+id/adhan_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/alert_text"
+            android:textSize="@dimen/adhan_title_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/adhan_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/alert_muted"
+            android:textSize="@dimen/adhan_subtitle_size" />
+
+        <!-- At iftar: the dua for breaking the fast, in Arabic and translated. Hidden when empty. -->
+        <TextView
+            android:id="@+id/adhan_dua_arabic"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:maxWidth="@dimen/adhan_dua_width"
+            android:textColor="@color/adhan_gold"
+            android:textDirection="rtl"
+            android:textSize="@dimen/adhan_dua_arabic_size"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/adhan_dua_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:maxWidth="@dimen/adhan_dua_width"
+            android:textColor="@color/alert_muted"
+            android:textSize="@dimen/adhan_dua_text_size"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/adhan_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/adhan_bar_height"
+            android:layout_marginTop="20dp"
+            android:max="1000"
+            android:progressDrawable="@drawable/adhan_progress" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/adhan_elapsed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/alert_muted"
+                android:textSize="@dimen/adhan_meta_size" />
+
+            <TextView
+                android:id="@+id/adhan_total"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/alert_muted"
+                android:textSize="@dimen/adhan_meta_size" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/adhan_resume"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:textColor="@color/alert_text"
+            android:textSize="@dimen/adhan_resume_size" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/adhan_key_ok"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/adhan_key_primary"
+                android:paddingStart="14dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="7dp"
+                android:textColor="@color/alert_background"
+                android:textSize="@dimen/adhan_key_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/adhan_key_back"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
+                android:background="@drawable/adhan_key_secondary"
+                android:paddingStart="14dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="7dp"
+                android:textColor="@color/alert_text"
+                android:textSize="@dimen/adhan_key_size" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

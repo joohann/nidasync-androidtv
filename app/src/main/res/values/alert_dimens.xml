@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Size and place of the card on top of other apps: change it here only. -->
+<resources>
+    <dimen name="alert_margin">20dp</dimen>
+    <dimen name="alert_padding">13dp</dimen>
+    <dimen name="alert_corner">12dp</dimen>
+    <dimen name="alert_min_width">247dp</dimen>
+    <dimen name="alert_logo_height">39dp</dimen>
+    <dimen name="alert_logo_gap">12dp</dimen>
+    <dimen name="alert_title_size">18sp</dimen>
+    <dimen name="alert_body_size">12sp</dimen>
+    <dimen name="adhan_dua_width">420dp</dimen>
+    <dimen name="adhan_dua_arabic_size">20sp</dimen>
+    <dimen name="adhan_dua_text_size">13sp</dimen>
+</resources>

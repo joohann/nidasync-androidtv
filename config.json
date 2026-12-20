@@ -1,0 +1,62 @@
+{
+  "displayName": "nidāsync",
+  "appName": "Nida Connect",
+  "version": "1.7.0",
+  "repository": "joohann/nidasync-androidtv",
+  "support": {
+    "donateUrl": "https://www.paypal.com/donate/?hosted_button_id=SGVVUM4GVYF66",
+    "contactUrl": "https://majikan.nl/contact-me"
+  },
+  "applicationId": "nl.majikan.nidaconnect",
+  "minSdk": 26,
+  "homeAssistant": {
+    "integrationDomain": "nida",
+    "reconnectSeconds": 5,
+    "maxReconnectSeconds": 300,
+    "loginPort": 47815,
+    "tvWakeEntity": "input_number.nida_tv_wekken_voor_suhoor"
+  },
+  "standalone": {
+    "aladhanUrl": "https://api.aladhan.com/v1",
+    "placeSearchUrl": "https://geocoding-api.open-meteo.com/v1/search",
+    "defaultMethod": 3,
+    "firstPreAdhanMinutes": 25,
+    "secondPreAdhanMinutes": 10
+  },
+  "display": {
+    "prayerLabelMinutes": 10,
+    "daylightAfterFajrMinutes": 60,
+    "backgroundLibraryUrl": "https://nida.majikan.nl/backgrounds",
+    "photoUploadPort": 47816
+  },
+  "alerts": {
+    "enabledByDefault": true,
+    "pausePlaybackByDefault": true,
+    "displaySeconds": 15,
+    "adhanCardSeconds": 180,
+    "lateToleranceSeconds": 120
+  },
+  "sound": {
+    "libraryUrl": "https://nida.majikan.nl/sounds",
+    "playByDefault": true,
+    "adhan": "adhan_day_ahmed_saeed_al_omrany",
+    "fajrAdhan": "adhan_fajr_ahmed_saeed_al_omrany",
+    "jingle": "jingle_nida",
+    "volume": 60
+  },
+  "liveRecitation": {
+    "radiosUrl": "https://www.mp3quran.net/api/v3/radios",
+    "liveTvUrl": "https://www.mp3quran.net/api/v3/live-tv",
+    "makkahChannel": 3,
+    "madinahChannel": 4,
+    "volume": 25,
+    "defaultRadios": [
+      "mishary_alafasi",
+      "abdulbasit_abdulsamad_mojawwad",
+      "abdulrahman_alsudaes",
+      "mohammed_siddiq_alminshawi",
+      "mahmoud_khalil_alhussary",
+      "ahmad_alajmy"
+    ]
+  }
+}
