@@ -31,6 +31,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Debug builds only: `adb shell am start -S -n nl.majikan.nidaconnect/nl.majikan.nidaconnect.tv.ui.MainActivity --es demoTime 2027-02-21T17:26:00`
   shows another moment, for example Ramadan.
 
+## Releases
+
+Raise `version` in [`config.json`](config.json), commit, then push the tag `v<version>`:
+
+```sh
+git tag v1.7.1 && git push origin v1.7.1
+```
+
+The [release workflow](.github/workflows/release.yml) runs the tests, builds the release APK (minified, signed with
+the release key from the repository secrets) and publishes it in a GitHub release. The tag must match the version.
+Install it with `adb install -r <name>-<version>.apk`. The release key differs from the debug key, so a TV that has
+a debug build needs the app removed once before the first release installs.
+
 ## License
 
 MIT
