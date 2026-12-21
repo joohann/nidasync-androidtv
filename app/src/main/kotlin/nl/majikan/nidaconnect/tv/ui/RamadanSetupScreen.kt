@@ -185,7 +185,7 @@ private fun WelcomePage(state: UiState, tr: Translator, vm: MainViewModel) {
             Spacer(Modifier.height(10.dp))
             GoldDivider()
             Spacer(Modifier.height(14.dp))
-            Text(tr.t("tv.ramadanSetup.welcome.body", tr.t("app.name")), color = Color(0xFFCDBF9F), fontSize = 16.sp, lineHeight = 24.sp,
+            Text(branded(tr.t("tv.ramadanSetup.welcome.body", tr.t("app.name"))), color = Color(0xFFCDBF9F), fontSize = 16.sp, lineHeight = 24.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 600.dp))
         }
         Footer(state, tr, vm, back = tr.t("tv.ramadanSetup.later") to vm::ramadanSetupLaterClose,

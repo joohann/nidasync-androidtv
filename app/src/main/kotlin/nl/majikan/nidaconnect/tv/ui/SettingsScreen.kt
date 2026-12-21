@@ -351,8 +351,8 @@ fun SettingsScreen(state: UiState, tr: Translator, vm: MainViewModel, onForget: 
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 // The version can take the focus: 7 times OK opens the hidden test menu.
                 var versionFocused by remember { mutableStateOf(false) }
-                Text(tr.t("app.name") + " · " + tr.t("tv.settings.version", BuildConfig.VERSION_NAME) +
-                        if (state.settings.testScene != nl.majikan.nidaconnect.tv.domain.TestScene.OFF) " · " + tr.t("tv.test.on") else "",
+                Text(branded(tr.t("app.name") + " · " + tr.t("tv.settings.version", BuildConfig.VERSION_NAME) +
+                        if (state.settings.testScene != nl.majikan.nidaconnect.tv.domain.TestScene.OFF) " · " + tr.t("tv.test.on") else ""),
                     color = if (versionFocused) NidaColors.gold else SettingsColors.faint, fontSize = 13.sp,
                     modifier = Modifier.onFocusChanged { versionFocused = it.isFocused }
                         .clickable(interactionSource = null, indication = null) { vm.tapVersion() })

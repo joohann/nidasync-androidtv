@@ -102,7 +102,7 @@ private fun SetupPage(
             }
             if (body != null) {
                 Spacer(Modifier.height(8.dp))
-                Text(body, color = NidaColors.muted, fontSize = 15.sp, lineHeight = 21.sp,
+                Text(branded(body), color = NidaColors.muted, fontSize = 15.sp, lineHeight = 21.sp,
                     textAlign = if (centered) TextAlign.Center else TextAlign.Start)
             }
             Spacer(Modifier.height(22.dp))
@@ -142,7 +142,7 @@ fun WelcomeScreen(state: UiState, tr: Translator, vm: MainViewModel) {
         // The full logo, calligraphy and name (from ../branding/nidasync-full.svg, without its green square).
         Image(painterResource(R.drawable.nida_logo_full), contentDescription = tr.t("app.name"), modifier = Modifier.size(150.dp, 180.dp))
         Spacer(Modifier.height(22.dp))
-        Text(tr.t("setup.welcome.title", tr.t("app.name")), color = NidaColors.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(branded(tr.t("setup.welcome.title", tr.t("app.name"))), color = NidaColors.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         Text(tr.t("tv.setup.welcome.body"), color = NidaColors.muted, fontSize = 16.sp, lineHeight = 23.sp,
             textAlign = TextAlign.Center, modifier = Modifier.width(600.dp))
@@ -342,7 +342,7 @@ fun DoneScreen(state: UiState, tr: Translator, vm: MainViewModel) {
         if (arabic != title) Text(arabic, color = NidaColors.gold, fontSize = 26.sp)
         Text(title, color = NidaColors.text, fontSize = 32.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
-        Text(tr.t("tv.setup.done.body", tr.t("app.name")), color = NidaColors.muted, fontSize = 16.sp, lineHeight = 23.sp,
+        Text(branded(tr.t("tv.setup.done.body", tr.t("app.name"))), color = NidaColors.muted, fontSize = 16.sp, lineHeight = 23.sp,
             textAlign = TextAlign.Center, modifier = Modifier.width(600.dp))
     }
 }
@@ -382,7 +382,7 @@ private fun Choice(icon: SettingsIcon, tint: Color, title: String, body: String,
         Column {
             Text(title, color = NidaColors.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
-            Text(body, color = NidaColors.muted, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(branded(body), color = NidaColors.muted, fontSize = 14.sp, lineHeight = 20.sp)
         }
     }
 }

@@ -1,4 +1,4 @@
-# nidāsync for Android TV
+# nidā<sup>sync</sup> for Android TV
 
 Shows the **upcoming prayer** full screen on an Android TV, with a live countdown, today's prayer times, the hijri
 date and, during Ramadan, a bar with the day, imsak, iftar and a countdown.

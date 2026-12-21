@@ -69,6 +69,8 @@ class AppContainer(context: Context) {
             "hint" to translator.t("tv.photo.phone.hint"),
         )
         var page = appContext.assets.open("upload.html").bufferedReader().use { it.readText() }
+        // The heading writes the name with its raised end; the <title> stays plain text.
+        page = page.replace("{{appHtml}}", BrandName.app.html(esc(app)))
         values.forEach { (k, v) -> page = page.replace("{{$k}}", esc(v)) }
         return page
     }
@@ -124,6 +126,7 @@ class AppContainer(context: Context) {
         return """<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">""" +
             """<title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;background:#0e120c;color:#f3ead7;""" +
             """display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;text-align:center;padding:24px}""" +
-            """h1{color:#d9b25f}</style></head><body><div><h1>${esc(title)}</h1><p>${esc(body)}</p></div></body></html>"""
+            """h1{color:#d9b25f}</style></head><body><div><h1>${BrandName.app.html(esc(title))}</h1>""" +
+            """<p>${BrandName.app.html(esc(body))}</p></div></body></html>"""
     }
 }

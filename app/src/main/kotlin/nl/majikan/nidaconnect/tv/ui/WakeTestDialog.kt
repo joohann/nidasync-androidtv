@@ -82,7 +82,7 @@ fun WakeTestDialog(state: UiState, tr: Translator, vm: MainViewModel) {
                 Spacer(Modifier.height(18.dp))
                 Text(title, color = NidaColors.text, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
-                Text(body, color = NidaColors.muted, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+                Text(branded(body), color = NidaColors.muted, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
                 if (running) {
                     val left = ((state.wakeTestDue - now) / 1000).coerceAtLeast(0)
                     Spacer(Modifier.height(22.dp))

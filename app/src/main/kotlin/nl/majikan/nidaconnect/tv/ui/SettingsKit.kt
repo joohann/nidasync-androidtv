@@ -234,7 +234,7 @@ fun AttentionBlock(icon: SettingsIcon, title: String, body: String, button: Stri
         IconTile(icon, SettingsColors.orange, 38.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = AttentionInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(body, color = AttentionMuted, fontSize = 13.sp, lineHeight = 18.sp)
+            Text(branded(body), color = AttentionMuted, fontSize = 13.sp, lineHeight = 18.sp)
         }
         Text(button, color = NidaColors.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(if (focused) NidaColors.green else Color(0xFF1F5C3F))
@@ -305,7 +305,7 @@ fun DetailPanel(detail: RowDetail?, modifier: Modifier = Modifier) {
             Text(detail.value, color = NidaColors.gold, fontSize = 14.sp)
         }
         Spacer(Modifier.height(12.dp))
-        Text(detail.body, color = Color(0xFFC9BFA9), fontSize = 13.sp, lineHeight = 19.sp)
+        Text(branded(detail.body), color = Color(0xFFC9BFA9), fontSize = 13.sp, lineHeight = 19.sp)
         if (detail.previews.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -371,7 +371,7 @@ fun Thumbnail(file: java.io.File?, caption: String, modifier: Modifier = Modifie
         if (bitmap != null) {
             Image(bitmap, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
         } else {
-            Text(stringResourceAppName(), color = NidaColors.gold, fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
+            Text(branded(stringResourceAppName()), color = NidaColors.gold, fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
         }
         if (caption.isNotEmpty()) {
             Text(caption, color = Color.White, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomStart)

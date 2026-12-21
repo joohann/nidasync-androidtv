@@ -1,5 +1,6 @@
 {
   "displayName": "nidāsync",
+  "displayNameSuperscript": "sync",
   "appName": "Nida Connect",
   "version": "1.7.0",
   "repository": "joohann/nidasync-androidtv",

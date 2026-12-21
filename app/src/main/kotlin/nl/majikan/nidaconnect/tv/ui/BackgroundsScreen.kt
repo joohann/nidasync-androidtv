@@ -106,7 +106,7 @@ fun BackgroundsScreen(state: UiState, tr: Translator, vm: MainViewModel, contact
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(tr.t("tv.settings.background"), color = NidaColors.gold, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.size(14.dp))
-                Text(tr.t("tv.settings.background.library", tr.t("app.name")), color = NidaColors.muted, fontSize = 15.sp,
+                Text(branded(tr.t("tv.settings.background.library", tr.t("app.name"))), color = NidaColors.muted, fontSize = 15.sp,
                     modifier = Modifier.padding(bottom = 4.dp))
             }
             Spacer(Modifier.height(14.dp))
@@ -192,7 +192,7 @@ private fun SendPhotoPanel(tr: Translator, contactUrl: String) {
             }
             Column(Modifier.width(420.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(tr.t("tv.settings.background.send"), color = NidaColors.gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Text(tr.t("tv.photo.send.body", tr.t("app.name")), color = NidaColors.text, fontSize = 15.sp, lineHeight = 22.sp)
+                Text(branded(tr.t("tv.photo.send.body", tr.t("app.name"))), color = NidaColors.text, fontSize = 15.sp, lineHeight = 22.sp)
                 Text(tr.t("tv.photo.back"), color = NidaColors.muted, fontSize = 13.sp)
             }
         }

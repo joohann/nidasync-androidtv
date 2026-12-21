@@ -64,6 +64,9 @@ android {
         versionName = appVersion
         versionCode = appVersionCode
         resValue("string", "app_name", shared["displayName"] as String)
+        // The end of the name that is written raised (nidā^sync), on screen and on the phone pages.
+        buildConfigField("String", "DISPLAY_NAME", "\"${shared["displayName"]}\"")
+        buildConfigField("String", "DISPLAY_NAME_SUPERSCRIPT", "\"${shared["displayNameSuperscript"] ?: ""}\"")
         buildConfigField("String", "ALADHAN_URL", "\"${standalone["aladhanUrl"]}\"")
         buildConfigField("String", "PLACE_SEARCH_URL", "\"${standalone["placeSearchUrl"]}\"")
         buildConfigField("int", "DEFAULT_METHOD", "${standalone["defaultMethod"]}")
