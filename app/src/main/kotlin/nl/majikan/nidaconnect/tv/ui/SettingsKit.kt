@@ -43,6 +43,10 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDirection
+import nl.majikan.nidaconnect.tv.domain.CardPermission
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
@@ -130,6 +134,8 @@ data class RowDetail(
     val card: Pair<String, String>? = null,
     /** The choices under the preview, the chosen one marked, for example the kinds of notification. */
     val choices: List<Pair<String, Boolean>> = emptyList(),
+    /** A command to type on a computer, shown as it is. */
+    val command: String? = null,
 )
 
 /** A small picture in the detail panel: a file on the TV, or the built-in [fallback] when there is none. */
@@ -242,6 +248,35 @@ fun AttentionBlock(icon: SettingsIcon, title: String, body: String, button: Stri
     }
 }
 
+/** Something the viewer should know but cannot settle with the remote: like [AttentionBlock], without focus or button. */
+@Composable
+fun NoticeBlock(icon: SettingsIcon, title: String, body: String, command: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AttentionCream).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconTile(icon, SettingsColors.orange, 38.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = AttentionInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(branded(body), color = AttentionMuted, fontSize = 13.sp, lineHeight = 18.sp)
+            CommandText(command)
+        }
+    }
+}
+
+/** A command to type over on a computer; left to right in every language. */
+@Composable
+fun CommandText(command: String) {
+    Text(command, color = NidaColors.text, fontSize = 12.sp, lineHeight = 17.sp, fontFamily = FontFamily.Monospace,
+        style = TextStyle(textDirection = TextDirection.Ltr),
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF062B22)).padding(horizontal = 10.dp, vertical = 6.dp))
+}
+
+/** The text key that explains a TV without the screen to give the permission. */
+fun CardPermission.noScreenText(): String =
+    if (showsCards) "tv.setup.permission.noScreen.fallback" else "tv.setup.permission.noScreen.adb"
+
 /** A thin line between two rows of a group. */
 @Composable
 fun SettingsDivider() {
@@ -306,6 +341,10 @@ fun DetailPanel(detail: RowDetail?, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(12.dp))
         Text(branded(detail.body), color = Color(0xFFC9BFA9), fontSize = 13.sp, lineHeight = 19.sp)
+        detail.command?.let {
+            Spacer(Modifier.height(12.dp))
+            CommandText(it)
+        }
         if (detail.previews.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

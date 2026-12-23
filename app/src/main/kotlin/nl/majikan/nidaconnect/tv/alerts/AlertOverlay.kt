@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -15,22 +14,20 @@ import nl.majikan.nidaconnect.tv.R
 /**
  * Shows a card in the top corner, on top of whatever app is open. It never takes focus or keys, so the
  * remote keeps controlling the app underneath; the card goes away by itself after [displaySeconds].
- * Needs "Display over other apps" ([canShow]). While a card shows, playback pauses when [pausePlayback] says so.
+ * [surface] puts it on screen; without "Display over other apps" that can be a see-through screen, which a key closes. While a card shows, playback pauses when [pausePlayback] says so.
  */
 class AlertOverlay(
     private val context: Context,
+    private val surface: CardSurface,
     private val displaySeconds: Int,
     private val pauser: PlaybackPauser,
     private val pausePlayback: () -> Boolean,
 ) {
-    private val windows = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private var current: View? = null
 
-    fun canShow(): Boolean = Settings.canDrawOverlays(context)
-
     fun show(content: AlertContent) = main.post {
-        if (!canShow()) return@post
+        if (!surface.available()) return@post
         hide()
         val view = LayoutInflater.from(context).inflate(R.layout.alert_card, null)
         view.findViewById<TextView>(R.id.alert_title).text = content.title
@@ -47,15 +44,16 @@ class AlertOverlay(
             x = margin; y = margin
             windowAnimations = android.R.style.Animation_Toast
         }
-        runCatching { windows.addView(view, params); current = view }
+        // Before the card shows: on a see-through screen the video may stop by itself, and then there is nothing to hold.
+        val holds = pausePlayback() && pauser.hold()   // leaves an already paused video alone
+        if (surface.attach(view, params, ::hide)) current = view else if (holds) pauser.release()
         if (current != null) nl.majikan.nidaconnect.tv.live.QuietSignals.set(nl.majikan.nidaconnect.tv.live.Quiet.CARD, true)
-        if (current != null && pausePlayback()) pauser.hold()   // leaves an already paused video alone
         main.postDelayed(::hide, displaySeconds * 1000L)
     }
 
     fun hide() {
         main.removeCallbacksAndMessages(null)
-        current?.let { runCatching { windows.removeView(it) } }
+        current?.let { surface.detach(it) }
         current = null
         pauser.release()
         nl.majikan.nidaconnect.tv.live.QuietSignals.set(nl.majikan.nidaconnect.tv.live.Quiet.CARD, false)

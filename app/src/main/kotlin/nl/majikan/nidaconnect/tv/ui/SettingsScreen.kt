@@ -33,6 +33,7 @@ import nl.majikan.nidaconnect.tv.data.Connection
 import nl.majikan.nidaconnect.tv.domain.SuhoorSound
 import nl.majikan.nidaconnect.tv.domain.AppLanguage
 import nl.majikan.nidaconnect.tv.domain.PrayerSource
+import nl.majikan.nidaconnect.tv.domain.CardPermission
 import nl.majikan.nidaconnect.tv.domain.WakeTestResult
 import nl.majikan.nidaconnect.tv.wake.TvBrand
 import nl.majikan.nidaconnect.tv.domain.Prayer
@@ -54,7 +55,7 @@ import androidx.compose.ui.graphics.Color
  * general), two columns of rows, and on the right an explanation of the row in focus.
  */
 @Composable
-fun SettingsScreen(state: UiState, tr: Translator, vm: MainViewModel, onForget: () -> Unit, onOpenPermission: () -> Unit, onTestAlert: (AlertKind) -> Unit, screensaver: ScreensaverSystem) {
+fun SettingsScreen(state: UiState, tr: Translator, vm: MainViewModel, onForget: () -> Unit, permissionCommand: String, onOpenPermission: () -> Unit, onTestAlert: (AlertKind) -> Unit, screensaver: ScreensaverSystem) {
     // A new language redraws the screen; the focus then stays on the language row instead of jumping to the top.
     val first = rememberInitialFocus(enabled = !state.focusLanguage && !state.focusBackground && !state.focusScreensaver && !state.focusLive)
     val liveRow = rememberInitialFocus(enabled = state.focusLive)
@@ -272,7 +273,14 @@ fun SettingsScreen(state: UiState, tr: Translator, vm: MainViewModel, onForget: 
                             SettingsRow(SettingsIcon.BELL, SettingsColors.orange, tr.t("tv.settings.cards"),
                                 RowDetail(SettingsIcon.BELL, SettingsColors.orange, tr.t("tv.settings.cards"), onOff(tr, state.alertsEnabled), tr.t("tv.settings.alerts.body")),
                                 show, onClick = vm::toggleAlerts) { Toggle(state.alertsEnabled) }
-                            if (state.alertsEnabled && !state.alertsPermitted) {
+                            if (state.alertsEnabled && state.cardPermission.noScreen) {
+                                SettingsDivider()
+                                SettingsRow(SettingsIcon.SHIELD, SettingsColors.orange, tr.t("tv.settings.permission"),
+                                    RowDetail(SettingsIcon.SHIELD, SettingsColors.orange, tr.t("tv.settings.permission"), tr.t("tv.settings.permission.noScreen"),
+                                        tr.t(state.cardPermission.noScreenText(), tr.t("app.name")), command = permissionCommand),
+                                    show) { ValueText(tr.t("tv.settings.permission.noScreen")) }
+                            }
+                            if (state.alertsEnabled && state.cardPermission == CardPermission.ASK) {
                                 SettingsDivider()
                                 SettingsRow(SettingsIcon.SHIELD, SettingsColors.orange, tr.t("tv.settings.permission"),
                                     RowDetail(SettingsIcon.SHIELD, SettingsColors.orange, tr.t("tv.settings.permission"), "",
@@ -281,7 +289,7 @@ fun SettingsScreen(state: UiState, tr: Translator, vm: MainViewModel, onForget: 
                             }
                             SettingsDivider()
                             // A sample notification: drawn in the panel, and with OK shown for real, as over other apps.
-                            val canTest = state.alertsEnabled && state.alertsPermitted
+                            val canTest = state.alertsEnabled && state.cardPermission.showsCards
                             val inRamadan = state.today?.hijri?.isRamadan == true
                             val previewKind = AlertPreview.shown(state.previewAlert, inRamadan)
                             val sample = remember(previewKind, state.today, vm.preAdhan) {

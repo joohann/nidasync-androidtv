@@ -67,6 +67,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nl.majikan.nidaconnect.tv.domain.PrayerSource
+import nl.majikan.nidaconnect.tv.domain.CardPermission
 
 
 /** Requests focus one frame after the screen switch, when the target exists; earlier requests are lost. */
@@ -90,7 +91,7 @@ private fun SetupPage(
 ) {
     Box(Modifier.fillMaxSize().background(SetupBackground)) {
         Column(
-            Modifier.align(Alignment.TopCenter).width(720.dp).fillMaxHeight().padding(top = 44.dp, bottom = 96.dp)
+            Modifier.align(Alignment.TopCenter).width(720.dp).fillMaxHeight().padding(top = 44.dp, bottom = 80.dp)
                 // A long step (the permission block above the standalone rows) scrolls along with the focus.
                 .then(if (centered) Modifier else Modifier.verticalScroll(rememberScrollState())),
             horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
@@ -105,7 +106,7 @@ private fun SetupPage(
                 Text(branded(body), color = NidaColors.muted, fontSize = 15.sp, lineHeight = 21.sp,
                     textAlign = if (centered) TextAlign.Center else TextAlign.Start)
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(if (body != null) 22.dp else 14.dp))
             content()
         }
         Row(
@@ -283,9 +284,11 @@ fun LoginScreen(state: UiState, tr: Translator, vm: MainViewModel) {
 
 /** How Nida announces itself while something else is on: cards, pausing video, and the permission it needs. */
 @Composable
-fun AlertsScreen(state: UiState, tr: Translator, vm: MainViewModel, onOpenPermission: () -> Unit) {
+fun AlertsScreen(state: UiState, tr: Translator, vm: MainViewModel, permissionCommand: String, onOpenPermission: () -> Unit) {
     // Without the permission no notification can show at all, so asking for it comes first, at the top and in focus.
-    val needsPermission = state.alertsEnabled && !state.alertsPermitted
+    val needsPermission = state.alertsEnabled && state.cardPermission == CardPermission.ASK
+    // A TV without the screen for it: say so instead of a button that leads nowhere, and let the setup go on.
+    val noScreen = state.alertsEnabled && state.cardPermission.noScreen
     val first = rememberInitialFocus(enabled = !needsPermission)
     val permission = rememberInitialFocus(enabled = needsPermission)
     // The permission given (back from the TV settings): the block goes and the focus moves to the first row.
@@ -298,10 +301,14 @@ fun AlertsScreen(state: UiState, tr: Translator, vm: MainViewModel, onOpenPermis
         }
         before = needsPermission
     }
-    SetupPage(state, tr, vm, tr.t("setup.alerts.title"), tr.t("setup.alerts.body"), next = tr.t("setup.next") to vm::setupNext) {
+    // The notice takes the room of the two explaining lines, so the title and every row stay in view.
+    SetupPage(state, tr, vm, tr.t("setup.alerts.title"), tr.t("setup.alerts.body").takeUnless { noScreen }, next = tr.t("setup.next") to vm::setupNext) {
         if (needsPermission) {
             AttentionBlock(SettingsIcon.SHIELD, tr.t("tv.setup.permission.title"), tr.t("tv.setup.permission.body", tr.t("app.name")),
                 tr.t("tv.setup.permission.button"), onOpenPermission, Modifier.focusRequester(permission))
+        }
+        if (noScreen) {
+            NoticeBlock(SettingsIcon.SHIELD, tr.t("tv.setup.permission.noScreen.title"), tr.t(state.cardPermission.noScreenText(), tr.t("app.name")), permissionCommand)
         }
         SettingsGroup(null) {
             SettingsRow(SettingsIcon.BELL, SettingsColors.orange, tr.t("tv.settings.cards"), null, {}, Modifier.focusRequester(first),
@@ -311,7 +318,7 @@ fun AlertsScreen(state: UiState, tr: Translator, vm: MainViewModel, onOpenPermis
                 onClick = vm::togglePausePlayback, dimmed = !state.alertsEnabled || needsPermission) { Toggle(state.alertsPausePlayback && state.alertsEnabled) }
             if (state.settings.source == PrayerSource.STANDALONE) PreAdhanRows(state, tr, vm) {}
         }
-        if (!needsPermission) {
+        if (!needsPermission && !noScreen) {
             Text(tr.t("tv.settings.alerts.body"), color = NidaColors.muted, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(start = 6.dp))
         }
     }

@@ -28,6 +28,7 @@ import nl.majikan.nidaconnect.tv.data.RejectedException
 import nl.majikan.nidaconnect.tv.data.ServerDiscovery
 import nl.majikan.nidaconnect.tv.data.SettingsStore
 import nl.majikan.nidaconnect.tv.domain.AppSettings
+import nl.majikan.nidaconnect.tv.domain.CardPermission
 import nl.majikan.nidaconnect.tv.domain.DiscoveredServer
 import nl.majikan.nidaconnect.tv.domain.HaCredential
 import nl.majikan.nidaconnect.tv.domain.NamedPlace
@@ -139,7 +140,7 @@ data class UiState(
     val connect: ConnectState = ConnectState(),
     val login: LoginState = LoginState(),
     val alertsEnabled: Boolean = false,
-    val alertsPermitted: Boolean = false,
+    val cardPermission: CardPermission = CardPermission.ASK,
     val alertsPausePlayback: Boolean = true,
     /** Going through the setup steps (first launch, or "run setup again"): pages show dots, Back and Next. */
     val setup: Boolean = false,
@@ -748,7 +749,7 @@ class MainViewModel(
         _state.update { it.copy(alertsPausePlayback = alerts.pausePlayback) }
     }
 
-    fun setAlertsPermitted(permitted: Boolean) = _state.update { it.copy(alertsPermitted = permitted) }
+    fun setCardPermission(permission: CardPermission) = _state.update { it.copy(cardPermission = permission) }
 
     /**
      * Switching source keeps what the other source needs: the Home Assistant sign-in stays saved while standalone,

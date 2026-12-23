@@ -5,7 +5,6 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -37,11 +36,11 @@ data class AdhanContent(
  */
 class AdhanOverlay(
     private val context: Context,
+    private val surface: CardSurface,
     private val seconds: Int,
     private val pauser: PlaybackPauser,
     private val pausePlayback: () -> Boolean,
 ) {
-    private val windows = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private var current: View? = null
     private var startedAt = 0L
@@ -51,12 +50,10 @@ class AdhanOverlay(
     /** Runs whenever the card closes, by a key or by itself; the service stops the adhan sound there. */
     var onClosed: () -> Unit = {}
 
-    fun canShow(): Boolean = Settings.canDrawOverlays(context)
-
     /** Shows the card; [forSeconds] is shorter for a test. */
     fun show(content: AdhanContent, forSeconds: Int = seconds) = main.post {
         shownSeconds = forSeconds
-        if (!canShow()) return@post
+        if (!surface.available()) return@post
         close(keepPaused = false)
         val paused = pausePlayback() && pauser.hold()
         val view = LayoutInflater.from(context).inflate(R.layout.adhan_card, null)
@@ -87,8 +84,9 @@ class AdhanOverlay(
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply { windowAnimations = android.R.style.Animation_Dialog }
-        runCatching { windows.addView(view, params); current = view; view.requestFocus() }
-            .onFailure { pauser.release(); return@post }
+        if (!surface.attach(view, params) { close(keepPaused = false) }) { pauser.release(); return@post }
+        current = view
+        view.requestFocus()
         nl.majikan.nidaconnect.tv.live.QuietSignals.set(nl.majikan.nidaconnect.tv.live.Quiet.ADHAN, true)
         startedAt = SystemClock.elapsedRealtime()
         tick()
@@ -97,12 +95,12 @@ class AdhanOverlay(
     /** Closes the card; with [keepPaused] the video stays paused, otherwise it plays on. */
     fun close(keepPaused: Boolean) {
         main.removeCallbacksAndMessages(null)
-        current?.let { runCatching { windows.removeView(it) } }
-        val wasOpen = current != null
+        val open = current
         current = null
+        open?.let(surface::detach)
         if (keepPaused) pauser.releaseKeepingPaused() else pauser.release()
         nl.majikan.nidaconnect.tv.live.QuietSignals.set(nl.majikan.nidaconnect.tv.live.Quiet.ADHAN, false)
-        if (wasOpen) onClosed()
+        if (open != null) onClosed()
     }
 
     private fun tick() {

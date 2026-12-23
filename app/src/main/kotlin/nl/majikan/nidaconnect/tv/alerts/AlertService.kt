@@ -58,8 +58,9 @@ class AlertService : Service() {
         feed = PrayerFeed(container.settings, container.credentials, container.source, container.clients,
             container.standalonePreAdhan, clock, scope)
         val pauser = PlaybackPauser(this)
-        overlay = AlertOverlay(this, container.alertDisplaySeconds, pauser) { container.alerts.pausePlayback }
-        adhan = AdhanOverlay(this, container.adhanCardSeconds, pauser) { true }   // the adhan itself always pauses; the setting is for the pre-adhan
+        val surface = FirstAvailableSurface(listOf(OverlaySurface(this), ScreenSurface(this)))
+        overlay = AlertOverlay(this, surface, container.alertDisplaySeconds, pauser) { container.alerts.pausePlayback }
+        adhan = AdhanOverlay(this, surface, container.adhanCardSeconds, pauser) { true }   // the adhan itself always pauses; the setting is for the pre-adhan
         texts = AlertTexts(container.translator)
         adhan.onClosed = { container.player.stop() }
         goForeground()

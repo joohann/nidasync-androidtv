@@ -6,11 +6,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -23,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import nl.majikan.nidaconnect.tv.BuildConfig
 import nl.majikan.nidaconnect.tv.alerts.AlertService
+import nl.majikan.nidaconnect.tv.alerts.OverlayPermission
 import nl.majikan.nidaconnect.tv.dream.ScreensaverPreview
 import nl.majikan.nidaconnect.tv.domain.TestScene
 import java.time.Clock
@@ -37,6 +35,7 @@ class MainActivity : ComponentActivity() {
      * The system clock. Debug builds only: start with `--es demoTime 2027-02-21T17:26:00` to see another moment,
      * for example Ramadan. Release builds ignore it.
      */
+    private val overlayPermission by lazy { OverlayPermission(this) }
     private val screensaverSystem by lazy { ScreensaverSystem(this) }
 
     /** Test mode: Ramadan by day shows the afternoon, night 27 the late evening; otherwise the real clock. */
@@ -107,6 +106,13 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             // Start or stop the background alerts whenever what they depend on changes.
             LaunchedEffect(state.settings, state.signedInTo, state.alertsEnabled) { AlertService.sync(this@MainActivity, container.alertsWanted) }
+            // Allowed with adb while this screen is open: there is no way back to the app then that would notice it.
+            LaunchedEffect(state.screen, state.cardPermission) {
+                while (state.cardPermission.noScreen && (state.screen == Screen.ALERTS || state.screen == Screen.SETTINGS)) {
+                    kotlinx.coroutines.delay(PERMISSION_CHECK_MILLIS)
+                    vm.setCardPermission(overlayPermission.state())
+                }
+            }
             // Once a year, from Maghrib on the day before Ramadan: the Ramadan setup over the dashboard.
             LaunchedEffect(state.screen, state.today, state.ramadanStart) {
                 while (state.screen == Screen.DASHBOARD) {
@@ -118,7 +124,7 @@ class MainActivity : ComponentActivity() {
             when (state.screen) {
                 Screen.WELCOME -> WelcomeScreen(state, tr, vm)
                 Screen.SOURCE -> SourceScreen(state, tr, vm)
-                Screen.ALERTS -> AlertsScreen(state, tr, vm, onOpenPermission = ::openOverlayPermission)
+                Screen.ALERTS -> AlertsScreen(state, tr, vm, overlayPermission.adbCommand, onOpenPermission = overlayPermission::openScreen)
                 Screen.SOUND -> SoundScreen(state, tr, vm)
                 Screen.DONE -> DoneScreen(state, tr, vm)
                 Screen.BACKGROUNDS -> BackgroundsScreen(state, tr, vm, BuildConfig.CONTACT_URL)
@@ -130,7 +136,7 @@ class MainActivity : ComponentActivity() {
                 Screen.PLACE -> PlaceScreen(state, tr, vm)
                 Screen.CONNECT -> ConnectScreen(state, tr, vm)
                 Screen.LOGIN -> LoginScreen(state, tr, vm)
-                Screen.SETTINGS -> SettingsScreen(state, tr, vm, onForget = { vm.forget(container.tokenApi::revokeCredential) }, onOpenPermission = ::openOverlayPermission,
+                Screen.SETTINGS -> SettingsScreen(state, tr, vm, onForget = { vm.forget(container.tokenApi::revokeCredential) }, permissionCommand = overlayPermission.adbCommand, onOpenPermission = overlayPermission::openScreen,
                     onTestAlert = { nl.majikan.nidaconnect.tv.alerts.AlertService.preview(this@MainActivity, it) },
                     screensaver = screensaverSystem)
                 Screen.DASHBOARD -> DashboardScreen(state, container.schedule, vm.preAdhan, sceneClock(state.settings.testScene), tr, container.scenes, vm::backgroundFile, vm::backgroundInfo,
@@ -170,24 +176,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshWakeTest()
-        vm.setAlertsPermitted(Settings.canDrawOverlays(this))
-    }
-
-    /** Opens "Display over other apps" for this app; TVs differ, so fall back to the list and then to settings. */
-    private fun openOverlayPermission() {
-        val attempts = listOf(
-            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
-            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
-            Intent(Settings.ACTION_SETTINGS),
-        )
-        for (intent in attempts) {
-            try { startActivity(intent); return } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
-        }
+        vm.setCardPermission(overlayPermission.state())
     }
 }
 
 /** "View Ramadan" in the settings shows this day: one of the odd nights of the last ten, to see everything. */
 private const val RAMADAN_PREVIEW_DAY = 27
+
+/** How often an open settings screen looks whether the permission came in through adb. */
+private const val PERMISSION_CHECK_MILLIS = 2_000L
 
 /** How often the dashboard checks whether the Ramadan setup is due (it starts at Maghrib). */
 private const val RAMADAN_SETUP_CHECK_MILLIS = 60_000L
