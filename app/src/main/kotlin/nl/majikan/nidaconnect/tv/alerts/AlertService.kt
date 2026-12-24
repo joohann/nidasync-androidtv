@@ -25,6 +25,7 @@ import nl.majikan.nidaconnect.tv.domain.Alert
 import nl.majikan.nidaconnect.tv.domain.AlertKind
 import nl.majikan.nidaconnect.tv.domain.Prayer
 import nl.majikan.nidaconnect.tv.domain.RamadanSettings
+import nl.majikan.nidaconnect.tv.domain.ResumeWait
 import nl.majikan.nidaconnect.tv.domain.soundKind
 import nl.majikan.nidaconnect.tv.domain.PrayerSource
 import nl.majikan.nidaconnect.tv.domain.AlertPreview
@@ -59,7 +60,7 @@ class AlertService : Service() {
             container.standalonePreAdhan, clock, scope)
         val pauser = PlaybackPauser(this)
         val surface = FirstAvailableSurface(listOf(OverlaySurface(this), ScreenSurface(this)))
-        overlay = AlertOverlay(this, surface, container.alertDisplaySeconds, pauser) { container.alerts.pausePlayback }
+        overlay = AlertOverlay(this, surface, container.alertDisplaySeconds, pauser, { container.player.isPlaying }) { container.alerts.pausePlayback }
         adhan = AdhanOverlay(this, surface, container.adhanCardSeconds, pauser) { true }   // the adhan itself always pauses; the setting is for the pre-adhan
         texts = AlertTexts(container.translator)
         adhan.onClosed = { container.player.stop() }
@@ -136,7 +137,7 @@ class AlertService : Service() {
             overlay.hide()
             adhan.show(texts.adhan(alert), PREVIEW_ADHAN_SECONDS)
         } else {
-            overlay.show(texts.content(alert))
+            overlay.show(texts.content(alert), ResumeWait.appliesTo(alert.kind))
         }
         playSound(alert)
     }
@@ -159,7 +160,7 @@ class AlertService : Service() {
             overlay.hide()
             adhan.show(texts.adhan(alert))
         } else {
-            overlay.show(texts.content(alert))
+            overlay.show(texts.content(alert), ResumeWait.appliesTo(alert.kind))
         }
         playSound(alert)
     }
