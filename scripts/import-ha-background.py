@@ -19,6 +19,8 @@ for var, name in PICTURES.items():
 
 # The crescent of the night scene sits where the TV shows the next prayer. Cut it out as its own picture (light on
 # transparent, so the app can place it elsewhere) and fill its spot with clean sky from further right.
+# The scene comes as a card with a white rounded frame; cut that off (40 px left and right, 30 px at the top), or it
+# shows as a light bar wherever the picture fills the screen.
 night = Path("app/src/main/res/drawable-nodpi/dashboard_background_night.webp")
 moon = Path("app/src/main/res/drawable-nodpi/dashboard_moon.png")
 plain = Path("app/src/main/res/drawable-nodpi/dashboard_background_night.jpg")
@@ -26,6 +28,6 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(night), "-vf",
     "crop=85:90:265:38,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
     "a='clip((0.3*r(X,Y)+0.59*g(X,Y)+0.11*b(X,Y)-28)*2.2,0,255)'", str(moon)], check=True)
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(night), "-filter_complex",
-    "[0]split[a][b];[b]crop=95:100:370:33,boxblur=1[p];[a][p]overlay=260:33", "-q:v", "3", str(plain)], check=True)
+    "[0]split[a][b];[b]crop=95:100:370:33,boxblur=1[p];[a][p]overlay=260:33,crop=iw-80:ih-30:40:30:exact=1", "-q:v", "3", str(plain)], check=True)
 night.unlink()
 print(f"Wrote {moon} and {plain}")

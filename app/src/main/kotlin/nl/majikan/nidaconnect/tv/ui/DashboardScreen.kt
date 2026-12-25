@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.Modifier
@@ -339,20 +338,16 @@ private fun ChosenBackground(file: java.io.File) {
 private fun DashboardBackground(ramadan: Boolean) {
     val p = Dash
     val bitmap = ImageBitmap.imageResource(p.picture)
-    val (l, t, r, b) = p.trim
-    val painter = remember(bitmap, p.trim) {
-        BitmapPainter(bitmap, IntOffset(l, t), IntSize(bitmap.width - l - r, bitmap.height - t - b))
-    }
     Box(Modifier.fillMaxSize().background(p.sky)) {
         if (p.pictureFills) {
-            Image(painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             // A wide strip along the bottom, whole: the crescent at the left and the mosque at the right both in view.
             BoxWithConstraints(Modifier.fillMaxWidth().align(Alignment.BottomCenter)) {
-                Image(painter, contentDescription = null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
+                Image(bitmap, contentDescription = null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to p.sky, 0.4f to Color.Transparent)))
                 p.moon?.let { moon ->
-                    val scale = maxWidth / (bitmap.width - l - r).toFloat()
+                    val scale = maxWidth / bitmap.width.toFloat()
                     val sprite = ImageBitmap.imageResource(moon)
                     Image(
                         sprite, contentDescription = null,

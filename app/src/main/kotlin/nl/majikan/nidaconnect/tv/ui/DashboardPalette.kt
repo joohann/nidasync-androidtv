@@ -30,9 +30,7 @@ data class DashboardPalette(
     /** True: the picture fills the screen. False: it is a wide strip along the bottom, whole, with [sky] above it. */
     val pictureFills: Boolean,
     val sky: Color,
-    /** Pixels cut from the picture's edges (left, top, right, bottom): the night scene comes with a rounded frame. */
-    val trim: List<Int> = listOf(0, 0, 0, 0),
-    /** The crescent, cut from the night scene, and where its top-left goes in picture pixels (after [trim]). */
+    /** The crescent, cut from the night scene, and where its top-left goes in picture pixels. */
     @DrawableRes val moon: Int? = null,
     val moonAt: Pair<Float, Float> = 0f to 0f,
     /** Where the crescent goes in Ramadan, when the countdown and the bar fill the upper half. */
@@ -54,7 +52,6 @@ data class DashboardPalette(
             countdown = Color(0xFFF6E3AE),
             veilTop = Color(0x00040F0A), veilBottom = Color(0x80040F0A),
             picture = R.drawable.dashboard_background_night, pictureFills = false, sky = Color(0xFF04100A),
-            trim = listOf(40, 30, 40, 0),
             // Right of and above where it was in the picture (225, 8), clear of the next prayer at the left.
             moon = R.drawable.dashboard_moon, moonAt = 363f to -50f, ramadanMoonAt = 150f to 40f,
         )
